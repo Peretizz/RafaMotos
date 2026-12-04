@@ -173,13 +173,13 @@ $ico_zap = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20
 
                     <div class="card__corpo">
                         <h3 class="card__titulo"><?= e($m['modelo']) ?></h3>
-                        <p class="card__preco"><?php if (SIMULADOR_ATIVO):
-                                                    $p21 = $m['preco'] * CARTAO_TAXA_MENSAL / (1 - pow(1 + CARTAO_TAXA_MENSAL, -CARTAO_MAX_PARCELAS)); ?>
-                                <button type="button" class="card__parcela" data-abrir="<?= $m['id'] ?>">
-                                    ou <?= CARTAO_MAX_PARCELAS ?>x de <strong><?= fmt_preco($p21) ?></strong> no cartão · <u>simular</u>
-                                </button>
-                            <?php endif; ?>
-                        </p>
+                        <p class="card__preco"><?= fmt_preco($m['preco']) ?></p>
+                        <?php if (SIMULADOR_ATIVO):
+                            $p21 = $m['preco'] * CARTAO_TAXA_MENSAL / (1 - pow(1 + CARTAO_TAXA_MENSAL, -CARTAO_MAX_PARCELAS)); ?>
+                            <button type="button" class="card__parcela" data-abrir="<?= $m['id'] ?>">
+                                ou <?= CARTAO_MAX_PARCELAS ?>x de <strong><?= fmt_preco($p21) ?></strong> no cartão · <u>simular</u>
+                            </button>
+                        <?php endif; ?>
                         <ul class="specs">
                             <li><span>Km</span><?= e($m['km_txt']) ?></li>
                             <li><span>Cilindrada</span><?= e($m['cc_txt']) ?></li>

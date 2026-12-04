@@ -335,7 +335,7 @@ body.modal-aberto { overflow: hidden; }
 .sim__res strong { font-family: var(--f-titulo); font-size: 1.8rem; color: var(--verde-escuro); }
 .sim__aviso { grid-column: 1 / -1; font-size: .8rem; color: var(--cinza); line-height: 1.4; }
 
-.card__parcela { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; margin: 0 0 14px; font-size: .95rem; color: var(--cinza); }
+.card__parcela { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; margin: 0 0 14px; font-family: var(--f-corpo); font-style: normal; font-weight: 400; font-size: .95rem; color: var(--cinza); }
 .card__parcela strong { color: var(--marinho-2); }
 .card__parcela u { color: var(--verde-escuro); font-weight: 600; }
 .card__preco:has(+ .card__parcela) { margin-bottom: 2px; }

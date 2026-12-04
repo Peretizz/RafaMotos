@@ -293,7 +293,6 @@
     forte.textContent = brl(parcela);
     elSim.appendChild(document.createTextNode(n + 'x de '));
     elSim.appendChild(forte);
-    elSim.appendChild(document.createTextNode(' (total ' + brl(parcela * n + ent) + ')'));
   }
 
   if (elEnt) {
