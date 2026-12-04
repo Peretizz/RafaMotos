@@ -16,15 +16,23 @@ foreach ($motos as $m) {
     $cc   = so_numero($m['cilindrada']);
     $marca = moto_marca($m['titulo']);
     $marcas[$marca] = ($marcas[$marca] ?? 0) + 1;
-    $fs = array_map(function ($f) { return $f['caminho_foto']; }, $fotos[$id] ?? []);
+    $fs = array_map(function ($f) {
+        return $f['caminho_foto'];
+    }, $fotos[$id] ?? []);
     $lista[] = [
-        'id' => $id, 'marca' => $marca,
-        'modelo' => moto_modelo($m['titulo']), 'titulo' => titulo_bonito($m['titulo']),
-        'ano' => moto_ano($m['titulo']), 'preco' => (float)$m['preco'],
-        'km' => $km, 'cc' => $cc,
+        'id' => $id,
+        'marca' => $marca,
+        'modelo' => moto_modelo($m['titulo']),
+        'titulo' => titulo_bonito($m['titulo']),
+        'ano' => moto_ano($m['titulo']),
+        'preco' => (float)$m['preco'],
+        'km' => $km,
+        'cc' => $cc,
         'cat' => $cc <= 200 ? 'pequena' : ($cc <= 500 ? 'media' : 'grande'),
-        'km_txt' => fmt_km($m['km']), 'cc_txt' => fmt_cc($m['cilindrada']),
-        'cv_txt' => fmt_cv($m['potencia']), 'trans' => trim((string)$m['transmissao']) ?: '—',
+        'km_txt' => fmt_km($m['km']),
+        'cc_txt' => fmt_cc($m['cilindrada']),
+        'cv_txt' => fmt_cv($m['potencia']),
+        'trans' => trim((string)$m['transmissao']) ?: '—',
         'fotos' => $fs,
     ];
 }
@@ -82,7 +90,9 @@ $ico_zap = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20
             <div class="filtros__linha">
                 <label class="filtro filtro--busca">
                     <span class="sr">Buscar por modelo</span>
-                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 3a7.500 7.500 0 0 1 5.900 12.100l4.300 4.300-1.400 1.400-4.300-4.300A7.500 7.500 0 1 1 10.500 3Zm0 2a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11Z"/></svg>
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M10.500 3a7.500 7.500 0 0 1 5.900 12.100l4.300 4.300-1.400 1.400-4.300-4.300A7.500 7.500 0 1 1 10.500 3Zm0 2a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11Z" />
+                    </svg>
                     <input type="search" id="f-busca" placeholder="Buscar modelo, ex.: Biz, CB 300, MT-03" autocomplete="off">
                 </label>
                 <label class="filtro">
@@ -119,7 +129,9 @@ $ico_zap = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20
                 <button type="button" class="chip" data-cat="media">250 a 500 cc</button>
                 <button type="button" class="chip" data-cat="grande">Acima de 500 cc</button>
                 <button type="button" class="chip chip--fav" id="chip-fav" aria-pressed="false">
-                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.500-4.700-9.600-9.300C.9 8.200 2.800 4.500 6.400 4.500c2.100 0 3.800 1.100 5.600 3 1.800-1.900 3.500-3 5.600-3 3.600 0 5.500 3.700 4 7.200C19.500 16.300 12 21 12 21Z"/></svg>
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 21s-7.500-4.700-9.600-9.300C.9 8.200 2.800 4.500 6.400 4.500c2.100 0 3.800 1.100 5.600 3 1.800-1.900 3.500-3 5.600-3 3.600 0 5.500 3.700 4 7.200C19.500 16.300 12 21 12 21Z" />
+                    </svg>
                     Favoritas <small id="fav-count">0</small>
                 </button>
             </div>
@@ -134,54 +146,62 @@ $ico_zap = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20
                 $msg = "Olá! Tenho interesse na {$m['titulo']} que vi no site.";
                 $baixa = $m['km'] > 0 && $m['km'] <= 5000;
             ?>
-            <article class="card" id="moto-<?= $m['id'] ?>"
-                data-id="<?= $m['id'] ?>" data-ordem="<?= $i ?>"
-                data-marca="<?= e($m['marca']) ?>" data-cat="<?= $m['cat'] ?>"
-                data-preco="<?= (int)$m['preco'] ?>" data-km="<?= $m['km'] ?>" data-ano="<?= (int)$m['ano'] ?>"
-                data-busca="<?= e(mb_strtolower($m['titulo'] . ' ' . $m['marca'], 'UTF-8')) ?>">
+                <article class="card" id="moto-<?= $m['id'] ?>"
+                    data-id="<?= $m['id'] ?>" data-ordem="<?= $i ?>"
+                    data-marca="<?= e($m['marca']) ?>" data-cat="<?= $m['cat'] ?>"
+                    data-preco="<?= (int)$m['preco'] ?>" data-km="<?= $m['km'] ?>" data-ano="<?= (int)$m['ano'] ?>"
+                    data-busca="<?= e(mb_strtolower($m['titulo'] . ' ' . $m['marca'], 'UTF-8')) ?>">
 
-                <div class="card__midia">
-                    <?php if ($thumb): ?>
-                        <span class="card__fundo" style="background-image:url('<?= e($thumb) ?>')" aria-hidden="true"></span>
-                        <button type="button" class="card__abrir" data-abrir="<?= $m['id'] ?>" aria-label="Ver detalhes da <?= e($m['titulo']) ?>">
-                            <img src="<?= e($thumb) ?>" alt="<?= e($m['titulo']) ?>" width="720" height="540" <?= $i < 4 ? '' : 'loading="lazy"' ?> decoding="async">
+                    <div class="card__midia">
+                        <?php if ($thumb): ?>
+                            <span class="card__fundo" style="background-image:url('<?= e($thumb) ?>')" aria-hidden="true"></span>
+                            <button type="button" class="card__abrir" data-abrir="<?= $m['id'] ?>" aria-label="Ver detalhes da <?= e($m['titulo']) ?>">
+                                <img src="<?= e($thumb) ?>" alt="<?= e($m['titulo']) ?>" width="720" height="540" <?= $i < 4 ? '' : 'loading="lazy"' ?> decoding="async">
+                            </button>
+                        <?php else: ?>
+                            <div class="card__sem-foto">Sem foto</div>
+                        <?php endif; ?>
+                        <?php if ($m['ano']): ?><span class="selo selo--ano"><?= $m['ano'] ?></span><?php endif; ?>
+                        <?php if ($baixa): ?><span class="selo selo--baixa">Baixa km</span><?php endif; ?>
+                        <?php if (count($m['fotos']) > 1): ?><span class="selo selo--fotos"><?= count($m['fotos']) ?> fotos</span><?php endif; ?>
+                        <button type="button" class="fav" data-fav="<?= $m['id'] ?>" aria-pressed="false" aria-label="Favoritar <?= e($m['titulo']) ?>">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 21s-7.500-4.700-9.600-9.300C.9 8.200 2.800 4.500 6.400 4.500c2.100 0 3.800 1.100 5.600 3 1.800-1.900 3.500-3 5.600-3 3.600 0 5.500 3.700 4 7.200C19.500 16.300 12 21 12 21Z" />
+                            </svg>
                         </button>
-                    <?php else: ?>
-                        <div class="card__sem-foto">Sem foto</div>
-                    <?php endif; ?>
-                    <?php if ($m['ano']): ?><span class="selo selo--ano"><?= $m['ano'] ?></span><?php endif; ?>
-                    <?php if ($baixa): ?><span class="selo selo--baixa">Baixa km</span><?php endif; ?>
-                    <?php if (count($m['fotos']) > 1): ?><span class="selo selo--fotos"><?= count($m['fotos']) ?> fotos</span><?php endif; ?>
-                    <button type="button" class="fav" data-fav="<?= $m['id'] ?>" aria-pressed="false" aria-label="Favoritar <?= e($m['titulo']) ?>">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.500-4.700-9.600-9.300C.9 8.200 2.800 4.500 6.400 4.500c2.100 0 3.800 1.100 5.600 3 1.800-1.900 3.500-3 5.600-3 3.600 0 5.500 3.700 4 7.200C19.500 16.300 12 21 12 21Z"/></svg>
-                    </button>
-                </div>
+                    </div>
 
-                <div class="card__corpo">
-                    <h3 class="card__titulo"><?= e($m['modelo']) ?></h3>
-                    <p class="card__preco"><?= fmt_preco($m['preco']) ?></p>
-                    <ul class="specs">
-                        <li><span>Km</span><?= e($m['km_txt']) ?></li>
-                        <li><span>Cilindrada</span><?= e($m['cc_txt']) ?></li>
-                        <li><span>Potência</span><?= e($m['cv_txt']) ?></li>
-                        <li><span>Câmbio</span><?= e($m['trans']) ?></li>
-                    </ul>
-                    <div class="card__acoes">
-                        <button type="button" class="btn btn--contorno" data-abrir="<?= $m['id'] ?>">Ver detalhes</button>
-                        <a class="btn btn--verde btn--icone" href="<?= e(wa_link($msg)) ?>" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp sobre a <?= e($m['titulo']) ?>"><?= $ico_zap ?></a>
+                    <div class="card__corpo">
+                        <h3 class="card__titulo"><?= e($m['modelo']) ?></h3>
+                        <p class="card__preco"><?php if (SIMULADOR_ATIVO):
+                                                    $p21 = $m['preco'] * CARTAO_TAXA_MENSAL / (1 - pow(1 + CARTAO_TAXA_MENSAL, -CARTAO_MAX_PARCELAS)); ?>
+                                <button type="button" class="card__parcela" data-abrir="<?= $m['id'] ?>">
+                                    ou <?= CARTAO_MAX_PARCELAS ?>x de <strong><?= fmt_preco($p21) ?></strong> no cartão · <u>simular</u>
+                                </button>
+                            <?php endif; ?>
+                        </p>
+                        <ul class="specs">
+                            <li><span>Km</span><?= e($m['km_txt']) ?></li>
+                            <li><span>Cilindrada</span><?= e($m['cc_txt']) ?></li>
+                            <li><span>Potência</span><?= e($m['cv_txt']) ?></li>
+                            <li><span>Câmbio</span><?= e($m['trans']) ?></li>
+                        </ul>
+                        <div class="card__acoes">
+                            <button type="button" class="btn btn--contorno" data-abrir="<?= $m['id'] ?>">Ver detalhes</button>
+                            <a class="btn btn--verde btn--icone" href="<?= e(wa_link($msg)) ?>" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp sobre a <?= e($m['titulo']) ?>"><?= $ico_zap ?></a>
+                        </div>
+                        <?php if ($admin): ?>
+                            <div class="card__admin">
+                                <a href="editar-moto.php?id=<?= $m['id'] ?>">Editar</a>
+                                <form method="post" action="src/MotoDAO.php?acao=excluir" onsubmit="return confirm('Excluir a <?= e(addslashes($m['titulo'])) ?>? As fotos também serão apagadas do servidor.')">
+                                    <?= csrf_campo() ?>
+                                    <input type="hidden" name="id" value="<?= $m['id'] ?>">
+                                    <button type="submit" class="link-perigo">Excluir</button>
+                                </form>
+                            </div>
+                        <?php endif; ?>
                     </div>
-                    <?php if ($admin): ?>
-                    <div class="card__admin">
-                        <a href="editar-moto.php?id=<?= $m['id'] ?>">Editar</a>
-                        <form method="post" action="src/MotoDAO.php?acao=excluir" onsubmit="return confirm('Excluir a <?= e(addslashes($m['titulo'])) ?>? As fotos também serão apagadas do servidor.')">
-                            <?= csrf_campo() ?>
-                            <input type="hidden" name="id" value="<?= $m['id'] ?>">
-                            <button type="submit" class="link-perigo">Excluir</button>
-                        </form>
-                    </div>
-                    <?php endif; ?>
-                </div>
-            </article>
+                </article>
             <?php endforeach; ?>
         </div>
 
@@ -205,19 +225,25 @@ $ico_zap = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20
         </header>
         <div class="servicos__grade">
             <article class="servico">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.700 18.600 14.300 11.200a5.500 5.500 0 0 0-6.900-6.900l3.500 3.500-2.800 2.800L4.600 6.100a5.500 5.500 0 0 0 6.900 6.900l7.400 7.400a1.900 1.900 0 0 0 2.800-2.800Z"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21.700 18.600 14.300 11.200a5.500 5.500 0 0 0-6.900-6.900l3.500 3.500-2.800 2.800L4.600 6.100a5.500 5.500 0 0 0 6.900 6.900l7.400 7.400a1.900 1.900 0 0 0 2.800-2.800Z" />
+                </svg>
                 <h3>Mecânica</h3>
                 <p>Revisão, manutenção e reparos para manter a sua moto sempre pronta para rodar.</p>
-                <a href="<?= "https://api.whatsapp.com/send/?phone=554935655098&text=Ol%C3%A1%21+Quero+saber+sobre+servi%C3%A7os+de+mec%C3%A2nica.&type=phone_number&app_absent=0"?>" target="_blank" rel="noopener">Falar sobre mecânica</a>
+                <a href="<?= "https://api.whatsapp.com/send/?phone=554935655098&text=Ol%C3%A1%21+Quero+saber+sobre+servi%C3%A7os+de+mec%C3%A2nica.&type=phone_number&app_absent=0" ?>" target="_blank" rel="noopener">Falar sobre mecânica</a>
             </article>
             <article class="servico">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.400 2.300 3.300-.5.8 3.200 3 1.500-1.200 3.100 1.200 3.100-3 1.500-.8 3.200-3.300-.5L12 22l-2.400-2.300-3.300.5-.8-3.200-3-1.500L3.700 12 2.500 8.900l3-1.500.8-3.200 3.300.5L12 2Zm0 6.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m12 2 2.400 2.300 3.300-.5.8 3.200 3 1.500-1.200 3.100 1.200 3.100-3 1.500-.8 3.200-3.300-.5L12 22l-2.400-2.300-3.300.5-.8-3.200-3-1.500L3.700 12 2.500 8.900l3-1.500.8-3.200 3.300.5L12 2Zm0 6.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z" />
+                </svg>
                 <h3>Peças</h3>
                 <p>Peças e acessórios para a sua moto. Diga o modelo e o ano e a gente consulta para você.</p>
-                <a href="<?= "https://api.whatsapp.com/send/?phone=554935655098&text=Ol%C3%A1%21+Preciso+de+uma+pe%C3%A7a+para+a+minha+moto.&type=phone_number&app_absent=0"?>" target="_blank" rel="noopener">Pedir uma peça</a>
+                <a href="<?= "https://api.whatsapp.com/send/?phone=554935655098&text=Ol%C3%A1%21+Preciso+de+uma+pe%C3%A7a+para+a+minha+moto.&type=phone_number&app_absent=0" ?>" target="_blank" rel="noopener">Pedir uma peça</a>
             </article>
             <article class="servico">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.400 11.600 12.400 2.600A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .6.2 1.100.6 1.400l9 9c.4.4.9.600 1.400.600s1.100-.2 1.400-.6l7-7c.4-.4.600-.9.600-1.400s-.2-1.100-.6-1.400ZM5.500 7a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3Z"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21.400 11.600 12.400 2.600A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .6.2 1.100.6 1.400l9 9c.4.4.9.600 1.400.600s1.100-.2 1.400-.6l7-7c.4-.4.600-.9.600-1.400s-.2-1.100-.6-1.400ZM5.500 7a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3Z" />
+                </svg>
                 <h3>Vendas</h3>
                 <p>Motos com fotos reais e ficha técnica completa. Escolha, converse e venha conhecer pessoalmente.</p>
                 <a href="#motos">Ver motos à venda</a>
@@ -259,9 +285,9 @@ $ico_zap = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20
                     <strong>WhatsApp</strong><span><?= e(LOJA_TELEFONE) ?></span>
                 </a>
                 <?php if (LOJA_TELEFONE_FIXO): ?>
-                <a class="cartao" href="tel:+55<?= e(preg_replace('/\D/', '', LOJA_TELEFONE_FIXO)) ?>">
-                    <strong>Telefone fixo</strong><span><?= e(LOJA_TELEFONE_FIXO) ?></span>
-                </a>
+                    <a class="cartao" href="tel:+55<?= e(preg_replace('/\D/', '', LOJA_TELEFONE_FIXO)) ?>">
+                        <strong>Telefone fixo</strong><span><?= e(LOJA_TELEFONE_FIXO) ?></span>
+                    </a>
                 <?php endif; ?>
                 <a class="cartao" href="mailto:<?= e(LOJA_EMAIL) ?>">
                     <strong>E-mail</strong><span><?= e(LOJA_EMAIL) ?></span>
@@ -284,7 +310,9 @@ $ico_zap = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20
     <div class="modal__fundo" data-fechar></div>
     <div class="modal__caixa" tabindex="-1">
         <button type="button" class="modal__fechar" data-fechar aria-label="Fechar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.400 4 6.600 6.600L18.600 4 20 5.400 13.400 12l6.600 6.600-1.400 1.400-6.600-6.600L5.400 20 4 18.600l6.600-6.600L4 5.400 5.400 4Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5.400 4 6.600 6.600L18.600 4 20 5.400 13.400 12l6.600 6.600-1.400 1.400-6.600-6.600L5.400 20 4 18.600l6.600-6.600L4 5.400 5.400 4Z" />
+            </svg>
         </button>
         <div class="galeria">
             <div class="galeria__palco" id="m-palco">
@@ -301,21 +329,23 @@ $ico_zap = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20
             <dl class="detalhe__ficha" id="m-ficha"></dl>
 
             <?php if (SIMULADOR_ATIVO): ?>
-            <details class="sim" id="m-sim">
-                <summary>Simular parcelas</summary>
-                <div class="sim__corpo">
-                    <label>Entrada
-                        <input type="text" inputmode="numeric" id="sim-entrada" value="0" autocomplete="off">
-                    </label>
-                    <label>Prazo
-                        <select id="sim-prazo">
-                            <?php foreach (SIMULADOR_PRAZOS as $p): ?><option value="<?= $p ?>"<?= $p === 48 ? ' selected' : '' ?>><?= $p ?>x</option><?php endforeach; ?>
-                        </select>
-                    </label>
-                    <p class="sim__res" id="sim-res" aria-live="polite"></p>
-                    <p class="sim__aviso">Simulação aproximada, sem compromisso. Taxa e aprovação dependem da análise de crédito.</p>
-                </div>
-            </details>
+                <section class="sim" id="m-sim" aria-labelledby="sim-titulo">
+                    <h4 id="sim-titulo">Simule sua parcela</h4>
+                    <div class="sim__abas" role="tablist">
+                        <button type="button" role="tab" class="is-on" data-modo="cartao" aria-selected="true">Cartão de crédito</button>
+                        <button type="button" role="tab" data-modo="fin" aria-selected="false">Financiamento</button>
+                    </div>
+                    <div class="sim__corpo">
+                        <label>Entrada
+                            <input type="text" inputmode="numeric" id="sim-entrada" placeholder="0" autocomplete="off">
+                        </label>
+                        <label>Parcelas
+                            <select id="sim-prazo"></select>
+                        </label>
+                        <p class="sim__res" id="sim-res" aria-live="polite"></p>
+                        <p class="sim__aviso" id="sim-aviso"></p>
+                    </div>
+                </section>
             <?php endif; ?>
 
             <div class="detalhe__acoes">
@@ -327,25 +357,46 @@ $ico_zap = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20
 </div>
 
 <script>
-window.RAFA = {
-    zap: <?= json_encode(LOJA_WHATSAPP) ?>,
-    taxa: <?= json_encode(SIMULADOR_TAXA_MENSAL) ?>,
-    motos: <?= json_encode(array_map(function ($m) {
-        $m['thumbs'] = array_map(function ($f) { return foto_url($f, 1100); }, $m['fotos']);
-        $m['mini']   = array_map(function ($f) { return foto_url($f, 160); }, $m['fotos']);
-        unset($m['fotos']);
-        return $m;
-    }, $lista), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>
-};
+    window.RAFA = {
+        zap: <?= json_encode(LOJA_WHATSAPP) ?>,
+        sim: {
+            cartao: {
+                taxa: <?= json_encode(CARTAO_TAXA_MENSAL) ?>,
+                prazos: <?= json_encode(range(1, CARTAO_MAX_PARCELAS)) ?>,
+                padrao: <?= (int)CARTAO_MAX_PARCELAS ?>,
+                aviso: <?= json_encode('Simulação aproximada, com taxa de ' . number_format(CARTAO_TAXA_MENSAL * 100, 2, ',', '.') . '% ao mês. Confirme as condições com a loja.') ?>
+            },
+            fin: {
+                taxa: <?= json_encode(SIMULADOR_TAXA_MENSAL) ?>,
+                prazos: <?= json_encode(SIMULADOR_PRAZOS) ?>,
+                padrao: 48,
+                aviso: 'Simulação aproximada, sem compromisso. Taxa e aprovação dependem da análise de crédito.'
+            }
+        },
+        motos: <?= json_encode(array_map(function ($m) {
+                    $m['thumbs'] = array_map(function ($f) {
+                        return foto_url($f, 1100);
+                    }, $m['fotos']);
+                    $m['mini']   = array_map(function ($f) {
+                        return foto_url($f, 160);
+                    }, $m['fotos']);
+                    unset($m['fotos']);
+                    return $m;
+                }, $lista), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>
+    };
 </script>
 
 <script type="application/ld+json">
-<?= json_encode([
-    '@context' => 'https://schema.org', '@type' => 'AutoDealer',
-    'name' => LOJA_NOME, 'telephone' => LOJA_TELEFONE, 'email' => LOJA_EMAIL,
-    'image' => url_base() . '/img/og-image.jpg', 'url' => url_base() . '/',
-    'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'R. Bulcão Viana, 695', 'addressLocality' => 'Videira', 'addressRegion' => 'SC', 'addressCountry' => 'BR'],
-], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>
+    <?= json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'AutoDealer',
+        'name' => LOJA_NOME,
+        'telephone' => LOJA_TELEFONE,
+        'email' => LOJA_EMAIL,
+        'image' => url_base() . '/img/og-image.jpg',
+        'url' => url_base() . '/',
+        'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'R. Bulcão Viana, 695', 'addressLocality' => 'Videira', 'addressRegion' => 'SC', 'addressCountry' => 'BR'],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>
 </script>
 
 <?php include __DIR__ . '/includes/rodape.php'; ?>

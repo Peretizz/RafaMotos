@@ -322,18 +322,23 @@ body.modal-aberto { overflow: hidden; }
 .detalhe__ficha dd { font-weight: 600; text-align: right; }
 .detalhe__acoes { display: grid; gap: 10px; margin-top: auto; padding-top: 8px; }
 
-.sim { border: 1.5px solid var(--linha); border-radius: 8px; margin-bottom: 18px; }
-.sim summary { padding: 12px 16px; font-weight: 600; color: var(--marinho-2); cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
-.sim summary::-webkit-details-marker { display: none; }
-.sim summary::after { content: "+"; font-size: 1.4rem; line-height: 1; transition: transform .2s; }
-.sim[open] summary::after { transform: rotate(45deg); }
-.sim__corpo { padding: 4px 16px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sim { background: var(--gelo); border-left: 5px solid var(--verde); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+.sim h4 { font-family: var(--f-titulo); font-weight: 700; font-size: 1.5rem; line-height: 1.1; color: var(--marinho-2); margin: 0 0 12px; }
+.sim__abas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #fff; padding: 4px; border-radius: 8px; margin-bottom: 14px; }
+.sim__abas button { border: 0; background: transparent; padding: 10px 8px; border-radius: 6px; font-weight: 600; color: var(--cinza); transition: background-color .2s, color .2s; }
+.sim__abas button.is-on { background: var(--marinho-2); color: #fff; }
+.sim__corpo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .sim label { display: grid; gap: 4px; font-size: .9rem; color: var(--cinza); }
 .sim input, .sim select { height: 44px; padding: 0 12px; border: 2px solid var(--linha); border-radius: 8px; background: #fff; color: var(--tinta); font-size: 1rem; }
 .sim input:focus, .sim select:focus { outline: none; border-color: var(--verde); }
 .sim__res { grid-column: 1 / -1; font-size: 1.05rem; }
 .sim__res strong { font-family: var(--f-titulo); font-size: 1.8rem; color: var(--verde-escuro); }
 .sim__aviso { grid-column: 1 / -1; font-size: .8rem; color: var(--cinza); line-height: 1.4; }
+
+.card__parcela { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; margin: 0 0 14px; font-size: .95rem; color: var(--cinza); }
+.card__parcela strong { color: var(--marinho-2); }
+.card__parcela u { color: var(--verde-escuro); font-weight: 600; }
+.card__preco:has(+ .card__parcela) { margin-bottom: 2px; }
 
 /* ---------- Páginas do administrador ---------- */
 .painel { background: var(--gelo); padding: clamp(32px, 5vw, 64px) 0; min-height: 70vh; }

@@ -44,7 +44,7 @@
   var favs = [];
   try { favs = JSON.parse(localStorage.getItem('rafa_favs') || '[]'); } catch (e) { favs = []; }
   if (!Array.isArray(favs)) favs = [];
-  var salvaFavs = function () { try { localStorage.setItem('rafa_favs', JSON.stringify(favs)); } catch (e) {} };
+  var salvaFavs = function () { try { localStorage.setItem('rafa_favs', JSON.stringify(favs)); } catch (e) { } };
 
   function pintaFavs() {
     $$('[data-fav]').forEach(function (b) {
@@ -104,7 +104,7 @@
     var filtrando = est.busca || est.marca || est.cat || est.preco || est.fav;
     elRes.textContent = visiveis.length === 0 ? '' :
       (filtrando ? visiveis.length + (visiveis.length === 1 ? ' moto encontrada' : ' motos encontradas') + ' de ' + total
-                 : total + (total === 1 ? ' moto disponível' : ' motos disponíveis'));
+        : total + (total === 1 ? ' moto disponível' : ' motos disponíveis'));
     elVazio.hidden = visiveis.length > 0;
     grade.hidden = visiveis.length === 0;
   }
@@ -199,14 +199,19 @@
     $('#m-zap').href = 'https://wa.me/' + DADOS.zap + '?text=' + encodeURIComponent(msg);
     $('#m-compartilhar').textContent = 'Compartilhar';
 
-    var sim = $('#m-sim');
-    if (sim) { sim.open = false; $('#sim-entrada').value = ''; simula(); }
+    if ($('#m-sim')) {
+      $('#sim-entrada').value = '';
+      escolheModo('cartao');
+    }
 
     mostraFoto(0);
     modal.hidden = false;
     document.body.classList.add('modal-aberto');
     caixa.focus();
     history.replaceState(null, '', '#moto-' + id);
+    if (origem && origem.classList && origem.classList.contains('card__parcela') && $('#m-sim')) {
+      setTimeout(function () { $('#m-sim').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
+    }
   }
 
   function fecha() {
@@ -246,28 +251,58 @@
   $('#m-compartilhar').addEventListener('click', function () {
     var url = linkMoto(atual), self = this;
     if (navigator.share) {
-      navigator.share({ title: atual.titulo + ' — Rafa Motos', text: atual.titulo + ' por ' + brl(atual.preco), url: url }).catch(function () {});
+      navigator.share({ title: atual.titulo + ' — Rafa Motos', text: atual.titulo + ' por ' + brl(atual.preco), url: url }).catch(function () { });
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(url).then(function () { self.textContent = 'Link copiado!'; });
     } else { prompt('Copie o link:', url); }
   });
 
-  /* ---------- Simulador de parcelas ---------- */
-  var elEnt = $('#sim-entrada'), elPrazo = $('#sim-prazo'), elSim = $('#sim-res');
+  /* ---------- Simulador (cartão e financiamento) ---------- */
+  var elEnt = $('#sim-entrada'), elPrazo = $('#sim-prazo'), elSim = $('#sim-res'), elAviso = $('#sim-aviso');
+  var modo = 'cartao';
+
+  function escolheModo(novo) {
+    if (!elEnt || !DADOS.sim) return;
+    modo = novo;
+    var cfg = DADOS.sim[modo];
+    $$('.sim__abas button').forEach(function (b) {
+      var on = b.getAttribute('data-modo') === modo;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    elPrazo.textContent = '';
+    cfg.prazos.forEach(function (n) {
+      var o = document.createElement('option');
+      o.value = n; o.textContent = n + 'x';
+      if (n === cfg.padrao) o.selected = true;
+      elPrazo.appendChild(o);
+    });
+    elAviso.textContent = cfg.aviso;
+    simula();
+  }
+
   function simula() {
     if (!elEnt || !atual) return;
     var ent = parseInt((elEnt.value || '').replace(/\D/g, ''), 10) || 0;
     elEnt.value = ent ? ent.toLocaleString('pt-BR') : '';
-    var financiado = atual.preco - ent, n = +elPrazo.value, i = DADOS.taxa;
+    var financiado = atual.preco - ent, n = +elPrazo.value, i = DADOS.sim[modo].taxa;
     elSim.textContent = '';
-    if (financiado <= 0) { elSim.textContent = 'Com essa entrada não é preciso financiar.'; return; }
+    if (financiado <= 0) { elSim.textContent = 'Com essa entrada não é preciso parcelar.'; return; }
     var parcela = financiado * i / (1 - Math.pow(1 + i, -n));
     var forte = document.createElement('strong');
     forte.textContent = brl(parcela);
     elSim.appendChild(document.createTextNode(n + 'x de '));
     elSim.appendChild(forte);
+    elSim.appendChild(document.createTextNode(' (total ' + brl(parcela * n + ent) + ')'));
   }
-  if (elEnt) { elEnt.addEventListener('input', simula); elPrazo.addEventListener('change', simula); }
+
+  if (elEnt) {
+    elEnt.addEventListener('input', simula);
+    elPrazo.addEventListener('change', simula);
+    $$('.sim__abas button').forEach(function (b) {
+      b.addEventListener('click', function () { escolheModo(b.getAttribute('data-modo')); });
+    });
+  }
 
   /* ---------- Início ---------- */
   pintaFavs();

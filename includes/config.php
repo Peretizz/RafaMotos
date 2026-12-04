@@ -19,6 +19,9 @@ const LOJA_INSTAGRAM  = '';                      // ex.: 'https://instagram.com/
 const SIMULADOR_ATIVO = true;
 const SIMULADOR_TAXA_MENSAL = 0.033;            // 2,49% ao mês
 const SIMULADOR_PRAZOS = [12, 24, 36, 48];
+// Cartão de crédito
+const CARTAO_TAXA_MENSAL  = 0.0077;   // 0,77% ao mês
+const CARTAO_MAX_PARCELAS = 21;
 
 // Fotos
 const FOTO_MAX_LADO   = 1600;   // lado maior, em pixels, ao enviar uma foto
